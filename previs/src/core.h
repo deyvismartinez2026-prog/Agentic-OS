@@ -87,7 +87,7 @@ inline Mat glow(V3 e) { Mat m(V3(0), 1); m.E(e); return m; }
 inline Mat glass(V3 tint = {1, 1, 1}, bool thin = true, float rough = 0) { Mat m(tint, rough); m.trans = 1; m.thin = thin; m.noshadow = true; return m; }
 inline Mat metal(V3 c, float r) { return Mat(c, r, 1); }
 
-struct Mesh { std::vector<V3> V, N, C, V1; std::vector<V3> Rst; std::vector<uint32_t> F; std::vector<float> Rad; int kind = 0; // 0 tris, 1 flat linear curves (F = start index), 2 spheres
+struct Mesh { bool cav = false; /* near-black vertex colour means a deep crack: no gloss */ std::vector<V3> V, N, C, V1; std::vector<V3> Rst; std::vector<uint32_t> F; std::vector<float> Rad; int kind = 0; // 0 tris, 1 flat linear curves (F = start index), 2 spheres
   bool dyn = false; RTCScene sc = nullptr; RTCGeometry g = nullptr; bool dirty = true; bool two = false; ~Mesh() { if (sc) rtcReleaseScene(sc); if (g) rtcReleaseGeometry(g); }
   void normals(); void add(const Mesh& o, const M34& x = {}, V3 tint = V3(-1)); int nf() const { return kind == 0 ? F.size() / 3 : F.size(); } };
 using MP = std::shared_ptr<Mesh>;

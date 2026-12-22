@@ -67,7 +67,7 @@ static bool fetch(const RTCRayHit& h, const V3& O, const V3& D, float time, Surf
   if (m->kind == 0) { uint32_t a = m->F[pi * 3], b = m->F[pi * 3 + 1], c = m->F[pi * 3 + 2]; float w = 1 - u - v; const auto& RV = m->Rst.empty() ? m->V : m->Rst; s.Po = RV[a] * w + RV[b] * u + RV[c] * v; V3 ng = cross(m->V[b] - m->V[a], m->V[c] - m->V[a]);
     // normals through the instance transform (inverse transpose via cofactors)
     V3 cx = cross(X->y, X->z), cy = cross(X->z, X->x), cz = cross(X->x, X->y); auto nx = [&](V3 n) { return norm(cx * n.x + cy * n.y + cz * n.z); }; s.Ng = nx(ng); s.N = m->N.empty() ? s.Ng : nx(m->N[a] * w + m->N[b] * u + m->N[c] * v); if (dot(s.N, s.Ng) < 0) s.Ng = -s.Ng;
-    if (!m->C.empty()) { V3 vc = m->C[a] * w + m->C[b] * u + m->C[c] * v; s.alb *= vc; } }
+    if (!m->C.empty()) { V3 vc = m->C[a] * w + m->C[b] * u + m->C[c] * v; s.alb *= vc; if (m->cav && vc.x < .5f) { s.coat = 0; s.spec = 0; s.rough = 1; } } }
   else if (m->kind == 1) { uint32_t a = m->F[pi]; V3 t = norm(xfv(*X, m->V[a + 1] - m->V[a])); V3 vw = norm(-D - t * dot(-D, t)); V3 sd = cross(t, vw); float vv = clampf(v, -1, 1); s.N = s.Ng = norm(vw * std::sqrt(std::max(0.f, 1 - vv * vv * .8f)) + sd * vv * .8f); s.Tn = t; s.hair = maxc(s.emit) <= 0; s.Po = m->V[a]; if (!m->C.empty()) s.alb *= mix(m->C[a], m->C[a + 1], u); }
   else { s.Ng = s.N = norm(xfv(*X, V3(h.hit.Ng_x, h.hit.Ng_y, h.hit.Ng_z))); s.Po = m->V[pi]; if (!m->C.empty()) { if (maxc(s.emit) > 0) s.emit *= m->C[pi]; else s.alb *= m->C[pi]; } }
   if (m->kind == 1 && !m->C.empty() && maxc(s.emit) > 0) s.emit *= m->C[m->F[pi]];
